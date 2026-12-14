@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Locked single-pass Test evaluation across all 519 ok complexes (5,190 frames) on 2x RTX 3090."""
+"""Locked single-pass Test evaluation across all 519 complexes (5,190 frames)."""
 from __future__ import annotations
 
 import argparse
@@ -35,6 +35,7 @@ from eval_metrics_v2 import (  # noqa: E402
 
 
 def sha256_file(path: Path) -> str:
+    """Return the hexadecimal SHA-256 digest of a file."""
     h = hashlib.sha256()
     with path.open("rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
@@ -214,6 +215,7 @@ def _gpu_eval_worker(gpu_id: int, ckpt_path: str, prep_dir_str: str, items_shard
 
 
 def main() -> None:
+    """CLI entry point for locked test-set multi-decoy evaluation."""
     t0 = time.time()
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", default=str(CODE_ROOT / "runs/arm_c_jit_fape_official_20261203"))

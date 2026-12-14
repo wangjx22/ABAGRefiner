@@ -475,6 +475,7 @@ class EquiQARanker(nn.Module):
         mpnn_hv: Optional[torch.Tensor] = None,
         group_shape: Optional[Tuple[int, int]] = None,  # (n_complexes, k_per_complex) for QA-C set mode
     ) -> Dict[str, torch.Tensor]:
+        """Compute SE(3)-invariant decoy quality scores (`score`, `pred_dockq_f1`, `pred_irmsd`)."""
         per_res_inv, iface, g_phys, x = _compute_local_and_global_physics(
             coords=coords,
             force_feat=force_feat,

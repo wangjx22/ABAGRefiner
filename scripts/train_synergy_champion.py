@@ -465,6 +465,7 @@ def compute_synergy_loss(
     w_funnel: float = 0.25,
     fnat_f1_blend: float = 0.85,
 ) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """Compute precision-balanced DockQ_F1, 3-shell F1 funnel, FAPE, clash, elastic, and equilibrium loss."""
     dev = batch["gt"].device
     gt = batch["gt"].float()
     x1_tmpl = batch["x1_full"].float()
@@ -767,6 +768,7 @@ def compute_synergy_loss(
 
 
 def main() -> None:
+    """CLI entry point for training SynergyEquiRefiner (FR-F_B) and its leave-one-out ablations."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp-name", default="M6_synergy_s1")
     ap.add_argument("--run-dir", default=str(CODE_ROOT / "runs/nextgen_mini_20261206/exp_m6_synergy_s1"))

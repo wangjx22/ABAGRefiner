@@ -384,6 +384,7 @@ def _summarize_af3_arm(
 
 
 def main() -> None:
+    """CLI entry point for zero-shot AlphaFold 3 (AF3-Dedup-430) allosteric benchmark evaluation."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--fr-specs", required=True)
     ap.add_argument("--policies", required=True)

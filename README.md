@@ -69,6 +69,20 @@ print(f"Loaded {ckpt['arm_name']} ({sum(p.numel() for p in model.parameters()):,
 
 ---
 
+## Module & Codename Reference
+
+| Codename | Component / Role | Source File |
+| :--- | :--- | :--- |
+| **`FR-F_B`** | Flagship `SynergyEquiRefiner` (`clean_b_fixes=True`, 986.2K params) | `src/dhn_jit/models/synergy_equi_refiner.py` |
+| **`FR-E9` / `FR-D2`** | Base allosteric refiner (`AllostericEquiRefiner`) / rigid baseline (`ForceEquiRefiner`) | `allosteric_equi_refiner.py`, `force_equiframe_refiner.py` |
+| **`K1`** | Post-block zero-init AdaLN modulation + symmetric Top-32 interface pair-triangle | `src/dhn_jit/models/kaiming_equi_blocks.py` |
+| **`B1`** | Outward surface-normal shape complementarity (`OpenDDEShapeCompModule`) | `src/dhn_jit/models/nextgen_equi_modules.py` |
+| **`M2`** | Recycle-to-recycle $\mathrm{SE}(3)$ geodesic line-search (`MetaLineSearchController`) | `src/dhn_jit/models/nextgen_equi_modules.py` |
+| **`M3`** | 36D first-order label-free Meta-SGD physical TTA (`MetaSGDFastModulatorBank`) | `src/dhn_jit/models/meta_optimizer_se3.py` |
+| **`QA-B`** | Certified $\mathrm{SE}(3)$-invariant quality judge (`EquiQARanker`) for `gated_v3` | `src/dhn_jit/models/equiqa_ranker.py` |
+
+---
+
 ## Repository Layout
 
 ```text

@@ -467,6 +467,7 @@ def _worker(
 
 
 def select_row_action(row: Dict[str, Any], policy: str, tau_clash: float = 0.005, tau_clean: float = 0.03) -> str:
+    """Select the accepted geodesic interpolation step (`gamma`) under the specified gating policy."""
     cands = row["cands"]
     if policy == "raw_1.0":
         return "1.0"
@@ -535,6 +536,7 @@ def select_row_action(row: Dict[str, Any], policy: str, tau_clash: float = 0.005
 
 
 def summarize_suite(rows: List[Dict[str, Any]], policy: str, nov_keys: set, tau_clash: float, tau_clean: float) -> Dict[str, Any]:
+    """Aggregate complex-macro DockQ, DockQ_F1, clash, and anti-Goodhart gate statistics for a suite."""
     eval_rows = []
     reg_acc: Dict[str, List[float]] = {}
     gamma_cnt = {"0.0": 0, "0.25": 0, "0.5": 0, "1.0": 0}
@@ -599,6 +601,7 @@ def summarize_suite(rows: List[Dict[str, Any]], policy: str, nov_keys: set, tau_
 
 
 def main() -> None:
+    """CLI entry point for evaluating checkpoints across the 4 validation suites."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--qa-ckpt", default=str(CODE_ROOT / "runs/force_equi_qa_20261205/qa_b/checkpoints/best.pt"))
     ap.add_argument("--fr-specs", required=True, help="Comma-separated name:ckpt_path pairs")

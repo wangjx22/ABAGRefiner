@@ -646,6 +646,7 @@ def compute_allosteric_loss(
     w_clash: float = 1.8,
     w_elastic: float = 1.0,
 ) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """Compute Stage-1 + Stage-2 supervised allosteric refinement, clash, covalent, and equilibrium loss."""
     dev = batch["decoys"].device
     gt = batch["gt"].float()
     x1_tmpl = batch["x1_full"].float()
@@ -943,6 +944,7 @@ def evaluate_val_fast(
     rank: int = 0,
     world_size: int = 1,
 ) -> Optional[Dict[str, Any]]:
+    """Run fast validation on Val(68) and Novel-18 subsets during training."""
     model.eval()
     my_items = val_items[rank::world_size]
     rows = []
@@ -994,6 +996,7 @@ def evaluate_val_fast(
 
 
 def main() -> None:
+    """CLI entry point for training the base AllostericEquiRefiner (FR-E9)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm-name", required=True)
     ap.add_argument("--arch-mode", required=True, choices=["senm", "wavefront", "cpk_hinge", "wavefront_hinge", "senm_hinge"])

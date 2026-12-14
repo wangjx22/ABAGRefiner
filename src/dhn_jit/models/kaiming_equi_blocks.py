@@ -99,6 +99,7 @@ class AdaLNCondEncoder(nn.Module):
         )
 
     def forward(self, c_glob: torch.Tensor) -> torch.Tensor:
+        """Encode 10D global SE(3)-invariant complex observables into a conditioning embedding."""
         return self.net(c_glob.float())
 
 
@@ -127,6 +128,7 @@ class AdaLNBlockModulator(nn.Module):
         val_z0: torch.Tensor,     # [B, M]
         nbr_valid: torch.Tensor,  # [B, M, K]
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Apply zero-initialized post-block AdaLN residual modulation to Zone-0 node and edge states."""
         B, M, _ = h.shape
         c_res = torch.cat([c_emb.unsqueeze(1).expand(B, M, -1), self.role_emb(r7_pkt.clamp(0, 6))], dim=-1)
         scale_h, shift_h = self.to_h(c_res).chunk(2, dim=-1)
@@ -216,6 +218,7 @@ class SparseInterfacePairTriangle(nn.Module):
         idx_z0: torch.Tensor,         # [B, M]
         num_full_res: int,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Compute Top-K interface pair-triangle node residuals and SE(3)-equivariant radial force residuals."""
         B, M, D = h.shape
         dev = h.device
         with torch.amp.autocast(device_type=dev.type, enabled=False):

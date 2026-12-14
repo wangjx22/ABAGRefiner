@@ -529,6 +529,7 @@ class MultiDomainPhysicsRigidHead(nn.Module):
         t_pkt: torch.Tensor,        # [B, M, 3]
         mod_dict: Optional[Dict[str, torch.Tensor]] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, Dict[str, torch.Tensor]]:
+        """Predict bounded multi-subunit SE(3) rigid updates for Ag and VL under a VH gauge."""
         B = coords.shape[0]
         _, dt_net, om_net = self.neural_ag(
             h=h, e=e, coords=coords, chain_type=chain_type, valid_mask=valid_mask,
@@ -707,6 +708,7 @@ class Zone0ImpulseSeedHead(nn.Module):
         mod_dict: Optional[Dict[str, torch.Tensor]] = None,
         noise_z0_loc: Optional[torch.Tensor] = None,   # [B, M, 6] optional RL exploration noise
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Generate role-bounded local translation/rotation impulses over active Zone-0 residues."""
         B, N, _, _ = coords_macro.shape
         dev = coords_macro.device
         b_idx = torch.arange(B, device=dev).unsqueeze(1)
@@ -854,6 +856,7 @@ class _SENMSolver(nn.Module):
         tau_drive_w: torch.Tensor,   # [B, N, 3]
         mod_dict: Optional[Dict[str, torch.Tensor]] = None,
     ) -> torch.Tensor:
+        """Solve the screened SPD elastic network via 12 PCG steps and apply exact peptide closure."""
         B, N, _, _ = coords.shape
         dev = coords.device
         with torch.amp.autocast(device_type=dev.type, enabled=False):
@@ -1046,6 +1049,7 @@ class _EquiWavefrontLayer(nn.Module):
         is_fv: torch.Tensor,           # [B, N, K] bool
         valid_mask: torch.Tensor,      # [B, N]
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Propagate local-frame impulses outward across the full complex over multi-step kinematic waves."""
         B, N, K = nbr_idx.shape
         dev = coords.device
         R_full, t_full = backbone_frames(coords.float())
@@ -1218,6 +1222,7 @@ class _WavefrontSolver(nn.Module):
         valid_mask: torch.Tensor,
         pb_mask: Optional[torch.Tensor],
     ) -> torch.Tensor:
+        """Propagate Zone-0 impulses via the sequence-blind wavefront solver and close peptide bonds."""
         B, N = coords.shape[:2]
         dev = coords.device
         with torch.amp.autocast(device_type=dev.type, enabled=False):
@@ -1283,6 +1288,7 @@ class _CPKHingeSolver(nn.Module):
         f_drive_w: torch.Tensor,     # [B, N, 3]
         tau_drive_w: torch.Tensor,   # [B, N, 3]
     ) -> torch.Tensor:
+        """Solve 3N CA-ANM relaxation followed by Newton-SHAKE virtual-bond and crankshaft projection."""
         B, N, _, _ = coords.shape
         dev = coords.device
         with torch.amp.autocast(device_type=dev.type, enabled=False):

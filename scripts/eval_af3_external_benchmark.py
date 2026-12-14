@@ -98,6 +98,7 @@ def _compute_seq_id_one(item: Tuple[str, str, List[str]]) -> Tuple[str, Dict[str
 
 
 def compute_or_load_seq_leakage(records: List[Dict[str, Any]], dedup_ref: Dict[str, Any], cache_path: Path) -> Dict[str, Dict[str, Any]]:
+    """Compute or load cached sequence-identity deduplication flags against training splits."""
     if cache_path.exists():
         data = json.loads(cache_path.read_text())
         if len(data) == len(records) and all(r["source_record_id"] in data for r in records):
@@ -631,6 +632,7 @@ def _summarize_k5(complexes: List[Dict[str, Any]], n_boot: int = 2000) -> Dict[s
 
 
 def main() -> None:
+    """CLI entry point for external zero-shot AlphaFold 3 ranking and refinement evaluation."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--bundle", default=str(CODE_ROOT / "runs/force_equi_qa_20261205/af3_dedup_bundle.pkl.gz"))
     ap.add_argument("--dedup-ref", default=str(CODE_ROOT / "runs/force_equi_qa_20261205/train_val_dedup_ref.json"))

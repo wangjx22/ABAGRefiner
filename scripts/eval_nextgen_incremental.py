@@ -291,6 +291,7 @@ def _worker_inc(
 
 
 def main() -> None:
+    """CLI entry point for controlled Mini-Train(160) incremental ablation evaluation."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench", required=True, choices=["test519", "af3"])
     ap.add_argument("--fr-specs", required=True, help="Comma-separated new arm name:ckpt_path pairs")

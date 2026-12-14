@@ -64,6 +64,7 @@ def compute_extended_regional_stats(
     cids: Sequence[str],
     gt_if: torch.Tensor,
 ) -> Dict[str, float]:
+    """Compute regional RMSD deltas across CDR-H3, all-CDR, epitope, framework, and 4 radial distance shells."""
     out = compute_regional_rmsd_stats(pred, x0, gt, gm, ct, cdr, cids, gt_if)
     # Add explicit Antibody Framework internal RMSD
     ab_fr = ((ct == 0) & (~cdr) & (~gt_if) & gm).unsqueeze(0)
@@ -482,6 +483,7 @@ def _summarize_arm_subset(
 
 
 def main() -> None:
+    """CLI entry point for locked Test(519) blind refinement and regional shell evaluation."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--fr-specs", required=True, help="Comma-separated name:ckpt_path pairs (put FR-D2 first for paired comparisons)")
     ap.add_argument("--policies", required=True, help="JSON dict mapping arm_name -> {policy, tau_clash, tau_clean}")

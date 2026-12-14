@@ -70,6 +70,7 @@ def verify_mode(
     dev: torch.device,
     v2: bool = False,
 ) -> None:
+    """Verify SE(3) equivariance, batch parity, peptide-bond conservation, and gradients for one solver mode."""
     torch.manual_seed(4242)
     model = AllostericEquiRefiner(arch_mode=mode, decouple_stage1=v2, use_eq_gate=v2).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
@@ -182,6 +183,7 @@ def verify_mode(
 
 
 def main() -> None:
+    """CLI entry point for running allosteric model verification checks."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--prep-dir", default=str(CODE_ROOT / "runs/arm_c_jit_fape_official_20261203/data_prep"))
     ap.add_argument("--modes", default="senm,wavefront,cpk_hinge")

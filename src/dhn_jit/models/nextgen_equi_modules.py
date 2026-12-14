@@ -205,6 +205,7 @@ class OpenDDEShapeCompModule(nn.Module):
         R_pkt: torch.Tensor,           # [B, M, 3, 3]
         t_pkt: torch.Tensor,           # [B, M, 3]
     ) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, torch.Tensor]]:
+        """Compute OpenDDE outward-normal shape-complementarity node/edge residuals on Zone-0."""
         B, M = idx_z0.shape
         dev = coords.device
         b_idx = torch.arange(B, device=dev).unsqueeze(1)
@@ -250,6 +251,7 @@ class OpenDDEShapeCompModule(nn.Module):
         role7: torch.Tensor,           # [B, N]
         valid_mask: torch.Tensor,      # [B, N]
     ) -> torch.Tensor:
+        """Damp elastic compliance `gamma0` on well-packed non-CDR3 anchor residues."""
         with torch.amp.autocast(device_type=gamma0.device.type, enabled=False):
             ff32 = ff_cur.float()
             dlb = ff32[..., 2]
@@ -359,6 +361,7 @@ class MetaLineSearchController(nn.Module):
         idx_z0: torch.Tensor,       # [B, M]
         val_z0: torch.Tensor,       # [B, M]
     ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+        """Compute recycle-to-recycle SE(3)-invariant trial feedback and geodesic backtracking controls."""
         B = x_cur.shape[0]
         dev = x_cur.device
         b_idx = torch.arange(B, device=dev).unsqueeze(1)
@@ -481,6 +484,7 @@ class FastPhysicalModulatorBank(nn.Module):
         self.log_inner_lr = nn.Parameter(torch.full((36,), float(init_inner_lr_logit), dtype=torch.float32))
 
     def get_inner_lr(self) -> torch.Tensor:
+        """Return strictly positive per-parameter Meta-SGD inner learning rates in `[1e-4, 0.25]`."""
         return F.softplus(self.log_inner_lr).clamp(1e-4, 0.25)
 
     @staticmethod
@@ -646,15 +650,18 @@ class GaussianImpulsePolicyHead(nn.Module):
         self.log_std_z0_role = nn.Parameter(init_z0)
 
     def get_ag_std(self) -> torch.Tensor:
+        """Return bounded exploration standard deviations for the 6D antigen rigid action."""
         return torch.exp(self.log_std_ag.clamp(-5.2, -2.4))
 
     def get_z0_std(self, role_p: torch.Tensor) -> torch.Tensor:
+        """Return per-residue Zone-0 exploration standard deviations indexed by 7-class structural role."""
         # role_p: [B, M] -> [B, M, 6]
         ls = self.log_std_z0_role.clamp(-5.5, -2.4)
         return torch.exp(ls[role_p])
 
     @staticmethod
     def gaussian_log_prob(x: torch.Tensor, mu: torch.Tensor, std: torch.Tensor, mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        """Compute diagonal Gaussian log-probability summed over all non-batch dimensions."""
         var = (std * std).clamp_min(1e-10)
         lp = -0.5 * (((x - mu).square() / var) + 2.0 * torch.log(std.clamp_min(1e-5)) + math.log(2.0 * math.pi))
         if mask is not None:
@@ -663,6 +670,7 @@ class GaussianImpulsePolicyHead(nn.Module):
 
     @staticmethod
     def gaussian_kl(mu: torch.Tensor, std: torch.Tensor, mu_ref: torch.Tensor, std_ref: torch.Tensor, mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        """Compute exact analytical KL divergence between two diagonal Gaussians."""
         s1 = std.clamp_min(1e-5)
         s0 = std_ref.clamp_min(1e-5)
         kl = torch.log(s0 / s1) + (s1.square() + (mu - mu_ref).square()) / (2.0 * s0.square()) - 0.5

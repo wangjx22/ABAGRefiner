@@ -396,6 +396,7 @@ def compute_refiner_loss(
     w_clash: float = 2.5,
     w_geom: float = 1.5,
 ) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """Compute ForceEquiRefiner (FR-D2) rigid/flexible supervision, clash, geometry, and MPNN loss."""
     dev = batch["decoys"].device
     gt = batch["gt"].float()
     aa = batch["aatype"]
@@ -550,6 +551,7 @@ def evaluate_val_refiner(
     rank: int = 0,
     world_size: int = 1,
 ) -> Optional[Dict[str, Any]]:
+    """Evaluate ForceEquiRefiner on Val(68) and Novel-18 validation subsets."""
     model.eval()
     my_items = val_items[rank::world_size]
     rows = []
@@ -601,6 +603,7 @@ def evaluate_val_refiner(
 
 
 def main() -> None:
+    """CLI entry point for training ForceEquiRefiner (FR-D2)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm-name", default="FR-A", choices=["FR-A", "FR-B", "FR-C1", "FR-C2", "FR-D1", "FR-D2"])
     ap.add_argument("--w-clash", type=float, default=1.5)

@@ -214,6 +214,7 @@ class FlexPhysicsFrameHead(nn.Module):
         valid_mask: torch.Tensor,   # [B, N]
         peptide_bond_mask: Optional[torch.Tensor],
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Apply physics-force-preconditioned local residue-frame updates on active fine residues."""
         B, N, _, _ = coords.shape
         dev = coords.device
         b_idx = torch.arange(B, device=dev).unsqueeze(1)

@@ -76,12 +76,14 @@ def _random_rotation(seed: int = 7) -> torch.Tensor:
 
 
 def test_fr_f_b_instantiation_and_param_count():
+    """Verify FR-F_B instantiates cleanly with ~986.2K parameters."""
     model = SynergyEquiRefiner(clean_b_fixes=True, num_recycles=2)
     n_params = sum(p.numel() for p in model.parameters())
     assert 980_000 < n_params < 995_000, f"Unexpected param count: {n_params}"
 
 
 def test_fr_f_b_se3_equivariance_and_peptide_conservation():
+    """Verify strict SE(3) equivariance (<5e-3 A) and C-N peptide conservation (<=2e-3 A) on a Fab complex."""
     model = SynergyEquiRefiner(clean_b_fixes=True, num_recycles=2).eval()
     batch = _make_synthetic_complex(B=1, has_vl=True, seed=11)
 
@@ -108,6 +110,7 @@ def test_fr_f_b_se3_equivariance_and_peptide_conservation():
 
 
 def test_fr_f_b_vhh_determinism_and_no_state_mutation():
+    """Verify deterministic eval() output and zero persistent weight mutation during Meta-SGD TTA on VHH."""
     model = SynergyEquiRefiner(clean_b_fixes=True, num_recycles=2).eval()
     snap = {k: v.detach().clone() for k, v in model.state_dict().items()}
     batch = _make_synthetic_complex(B=1, has_vl=False, seed=23)

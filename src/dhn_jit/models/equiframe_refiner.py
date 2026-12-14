@@ -36,6 +36,7 @@ class RMSNorm(nn.Module):
         self.weight = nn.Parameter(torch.ones(dim))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Apply fp32-stabilized root-mean-square layer normalization."""
         orig = x.dtype
         xf = x.float()
         norm = xf * torch.rsqrt(xf.square().mean(dim=-1, keepdim=True) + self.eps)
@@ -161,6 +162,7 @@ class EquiFrameBlock(nn.Module):
         R_pkt: torch.Tensor,      # [B, M, 3, 3]
         t_pkt: torch.Tensor,      # [B, M, 3]
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Run one SE(3)-invariant edge-biased attention (+ optional SparseIPA) and SwiGLU FFN block."""
         B, M, K = nbr_idx.shape
         H, Dh = self.num_heads, self.head_dim
 
@@ -284,6 +286,7 @@ class RigidAgEquiHead(nn.Module):
         R_pkt: torch.Tensor,      # [B, M, 3, 3]
         t_pkt: torch.Tensor,      # [B, M, 3]
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Predict an SE(3)-equivariant rigid antigen update (coords, delta_t, omega) around a learned pivot."""
         B, M, K = nbr_idx.shape
         ag_pkt = (ct_pkt == 1) & val_pkt
         hn = self.norm_h(h)
@@ -360,6 +363,7 @@ class FlexFrameEquiHead(nn.Module):
         valid_mask: torch.Tensor,         # [B, N]
         peptide_bond_mask: Optional[torch.Tensor],
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Predict bounded local residue-frame translation/rotation updates on active fine residues."""
         B, N, _, _ = coords.shape
         with torch.amp.autocast(device_type=h.device.type, enabled=False):
             raw = self.mlp(self.norm(h).float())
@@ -715,6 +719,7 @@ class EquiFrameRecycBackbone(nn.Module):
         peptide_bond_mask: Optional[torch.Tensor] = None,
         plm_feat: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, Dict[str, Any]]:
+        """Run multi-recycle pocket-scoped SE(3)-equivariant backbone refinement."""
         del t, decoys_canon, supernode_coords, supernode_assign, supernode_valid, drop_context_mask
         B, N, _, _ = z_t.shape
         dev = z_t.device

@@ -12,6 +12,7 @@ import torch
 
 
 def atomic_json(path: Path, payload: Any) -> None:
+    """Atomically write JSON with fsync and NaN/Inf rejection to prevent torn artifacts."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
@@ -25,6 +26,7 @@ def atomic_json(path: Path, payload: Any) -> None:
 
 
 def atomic_torch_save(path: Path, payload: Any) -> None:
+    """Atomically serialize a PyTorch checkpoint with file and parent-directory fsync."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
@@ -41,6 +43,7 @@ def atomic_torch_save(path: Path, payload: Any) -> None:
 
 
 def rng_state() -> dict:
+    """Capture Python, NumPy, CPU PyTorch, and CUDA RNG states for resumable checkpoints."""
     s = {'python': random.getstate(), 'torch': torch.get_rng_state()}
     try:
         import numpy as np
@@ -51,6 +54,7 @@ def rng_state() -> dict:
 
 
 def restore_rng(s: dict) -> None:
+    """Restore previously captured Python, NumPy, CPU PyTorch, and CUDA RNG states."""
     random.setstate(s['python']); torch.set_rng_state(s['torch'].cpu())
     if 'numpy' in s:
         import numpy as np
@@ -60,6 +64,7 @@ def restore_rng(s: dict) -> None:
 
 
 def sha256(path: Path) -> str:
+    """Return the lowercase hexadecimal SHA-256 digest of a file."""
     h = hashlib.sha256()
     with Path(path).open('rb') as f:
         for b in iter(lambda: f.read(1024 * 1024), b''): h.update(b)
@@ -88,5 +93,6 @@ def check_gate(path: Path, context: dict) -> dict:
 
 
 def finite_metrics(metrics: dict) -> dict:
+    """Replace non-finite float entries (NaN/Inf) with None for safe JSON serialization."""
     return {k: (v if not isinstance(v, float) or math.isfinite(v) else None)
             for k, v in metrics.items()}

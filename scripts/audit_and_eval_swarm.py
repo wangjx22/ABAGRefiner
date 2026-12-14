@@ -1800,6 +1800,7 @@ def run_moe_counterfactual_suite(
 
 
 def main() -> None:
+    """CLI entry point for automated 5-gate auditing and blind benchmark evaluation."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--specs", required=True, help="Comma-separated NAME:CKPT_PATH pairs")
     ap.add_argument("--expected-train-split", default="mini_train_160")

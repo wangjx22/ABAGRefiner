@@ -281,6 +281,7 @@ def compute_single_metrics(
     chain_ids: Sequence[str],
     aatype: Optional[torch.Tensor] = None,
 ) -> Dict[str, Any]:
+    """Compute unified backbone-atom DockQ, DockQ_F1, precision/recall, RMSD, clash, and C-N metrics."""
     irmsd = float(compute_irmsd(y.unsqueeze(0), g.unsqueeze(0), iface.unsqueeze(0))[0].item())
     dq = compute_true_dockq_bb(y, g, chain_type, valid)
     t_ir = 1.0 / (1.0 + (irmsd / 1.5) ** 2)
